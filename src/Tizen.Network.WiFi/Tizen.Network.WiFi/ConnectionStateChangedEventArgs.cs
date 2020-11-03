@@ -30,9 +30,7 @@ namespace Tizen.Network.WiFi
         internal ConnectionStateChangedEventArgs(WiFiConnectionState s, IntPtr apHandle)
         {
             _state = s;
-            IntPtr clonedHandle;
-            Interop.WiFi.AP.Clone(out clonedHandle, apHandle);
-            _ap = new WiFiAP(clonedHandle);
+            _ap = new WiFiAP(apHandle);
         }
 
         /// <summary>
