@@ -49,18 +49,6 @@ namespace Tizen.NUI
         /// <since_tizen> 3 </since_tizen>
         public Timer(uint milliSec) : this(Interop.Timer.Timer_New(milliSec), true)
         {
-            if (Thread.CurrentThread.ManagedThreadId != 1)
-            {
-                Tizen.Log.Error("NUI", "current threadID : " + Thread.CurrentThread.ManagedThreadId);
-
-                StackTrace st = new StackTrace(true);
-                for (int i = 0; i < st.FrameCount; i++)
-                {
-                    StackFrame sf = st.GetFrame(i);
-                    Tizen.Log.Error("NUI", " Method " + sf.GetMethod());
-                }
-            }
-
             if (NDalicPINVOKE.SWIGPendingException.Pending) throw NDalicPINVOKE.SWIGPendingException.Retrieve();
 
             NUILog.Debug($"(0x{swigCPtr.Handle:X})  Timer({milliSec}) Constructor!");
@@ -99,19 +87,6 @@ namespace Tizen.NUI
         {
             add
             {
-                if (Thread.CurrentThread.ManagedThreadId != 1)
-                {
-                    Tizen.Log.Error("NUI", "current threadID : " + Thread.CurrentThread.ManagedThreadId);
-
-                    StackTrace st = new StackTrace(true);
-                    for (int i = 0; i < st.FrameCount; i++)
-                    {
-                        StackFrame sf = st.GetFrame(i);
-                        Tizen.Log.Error("NUI", " Method " + sf.GetMethod());
-                    }
-                }
-
-
                 if (_timerTickEventHandler == null && disposed == false)
                 {
                     TickSignal().Connect(_timerTickCallbackOfNative);
@@ -120,18 +95,6 @@ namespace Tizen.NUI
             }
             remove
             {
-                if (Thread.CurrentThread.ManagedThreadId != 1)
-                {
-                    Tizen.Log.Error("NUI", "current threadID : " + Thread.CurrentThread.ManagedThreadId);
-
-                    StackTrace st = new StackTrace(true);
-                    for (int i = 0; i < st.FrameCount; i++)
-                    {
-                        StackFrame sf = st.GetFrame(i);
-                        Tizen.Log.Error("NUI", " Method " + sf.GetMethod());
-                    }
-                }
-
                 _timerTickEventHandler -= value;
                 if (_timerTickEventHandler == null && TickSignal().Empty() == false)
                 {
@@ -151,34 +114,10 @@ namespace Tizen.NUI
         {
             get
             {
-                if (Thread.CurrentThread.ManagedThreadId != 1)
-                {
-                    Tizen.Log.Error("NUI", "current threadID : " + Thread.CurrentThread.ManagedThreadId);
-
-                    StackTrace st = new StackTrace(true);
-                    for (int i = 0; i < st.FrameCount; i++)
-                    {
-                        StackFrame sf = st.GetFrame(i);
-                        Tizen.Log.Error("NUI", " Method " + sf.GetMethod());
-                    }
-                }
-
                 return GetInterval();
             }
             set
             {
-                if (Thread.CurrentThread.ManagedThreadId != 1)
-                {
-                    Tizen.Log.Error("NUI", "current threadID : " + Thread.CurrentThread.ManagedThreadId);
-
-                    StackTrace st = new StackTrace(true);
-                    for (int i = 0; i < st.FrameCount; i++)
-                    {
-                        StackFrame sf = st.GetFrame(i);
-                        Tizen.Log.Error("NUI", " Method " + sf.GetMethod());
-                    }
-                }
-
                 SetInterval(value);
             }
         }
@@ -327,18 +266,6 @@ namespace Tizen.NUI
         /// <since_tizen> 3 </since_tizen>
         protected override void Dispose(DisposeTypes type)
         {
-            if (Thread.CurrentThread.ManagedThreadId != 1)
-            {
-                Tizen.Log.Error("NUI", "current threadID : " + Thread.CurrentThread.ManagedThreadId);
-
-                StackTrace st = new StackTrace(true);
-                for (int i = 0; i < st.FrameCount; i++)
-                {
-                    StackFrame sf = st.GetFrame(i);
-                    Tizen.Log.Error("NUI", " Method " + sf.GetMethod());
-                }
-            }
-
             NUILog.Debug($"(0x{swigCPtr.Handle:X}) Timer.Dispose(type={type}, disposed={disposed})");
 
             if (this != null && _timerTickCallbackDelegate != null)
