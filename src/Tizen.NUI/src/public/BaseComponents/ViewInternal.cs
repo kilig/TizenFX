@@ -16,7 +16,9 @@
  */
 
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 
 namespace Tizen.NUI.BaseComponents
 {
@@ -26,7 +28,9 @@ namespace Tizen.NUI.BaseComponents
     /// <since_tizen> 3 </since_tizen>
     public partial class View
     {
+        private static bool blockSetDirty = false;
         private ViewSelectorData selectorData;
+        private HashSet<string> dirtyPropertySet;
 
         internal string styleName;
 
@@ -1077,15 +1081,6 @@ namespace Tizen.NUI.BaseComponents
             shadow.Dispose();
         }
 
-        internal void UpdateStyle()
-        {
-            ViewStyle newStyle;
-            if (styleName == null) newStyle = ThemeManager.GetStyle(GetType());
-            else newStyle = ThemeManager.GetStyle(styleName);
-
-            if (newStyle != null && (viewStyle == null || viewStyle.GetType() == newStyle.GetType())) ApplyStyle(newStyle);
-        }
-
         /// <summary>
         /// Get selector value from the triggerable selector or related property.
         /// </summary>
@@ -1130,10 +1125,7 @@ namespace Tizen.NUI.BaseComponents
             //Release your own unmanaged resources here.
             //You should not access any managed member here except static instance.
             //because the execution order of Finalizes is non-deterministic.
-            if (this != null)
-            {
-                DisConnectFromSignals();
-            }
+            DisConnectFromSignals();
 
             foreach (View view in Children)
             {
@@ -1181,6 +1173,21 @@ namespace Tizen.NUI.BaseComponents
             return false;
         }
 
+        /// <summary>
+        /// Call this method from a child class to notify that a change happened on a property.
+        /// </summary>
+        /// <param name="propertyName">The name of the property that changed.</param>
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        protected override void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        {
+            base.OnPropertyChanged(propertyName);
+
+            if (!blockSetDirty)
+            {
+                dirtyPropertySet?.Add(propertyName);
+            }
+        }
+
         private void DisConnectFromSignals()
         {
             // Save current CPtr.
@@ -1191,33 +1198,34 @@ namespace Tizen.NUI.BaseComponents
 
             if (onRelayoutEventCallback != null)
             {
-                ViewSignal signal = this.OnRelayoutSignal();
-                signal?.Disconnect(onRelayoutEventCallback);
-                signal?.Dispose();
+                onRelayoutSignal?.Disconnect(onRelayoutEventCallback);
+                onRelayoutSignal?.Dispose();
+                onRelayoutSignal = null;
                 onRelayoutEventCallback = null;
             }
 
             if (offWindowEventCallback != null)
             {
-                ViewSignal signal = this.OffWindowSignal();
-                signal?.Disconnect(offWindowEventCallback);
-                signal?.Dispose();
+                offWindowSignal?.Disconnect(offWindowEventCallback);
+                offWindowSignal?.Dispose();
+                offWindowSignal = null;
                 offWindowEventCallback = null;
             }
 
             if (onWindowEventCallback != null)
             {
-                ViewSignal signal = this.OnWindowSignal();
-                signal?.Disconnect(onWindowEventCallback);
-                signal?.Dispose();
+                onWindowSignal?.Disconnect(onWindowEventCallback);
+                onWindowSignal?.Dispose();
+                onWindowSignal = null;
                 onWindowEventCallback = null;
             }
 
             if (wheelEventCallback != null)
             {
-                WheelSignal signal = this.WheelEventSignal();
-                signal?.Disconnect(wheelEventCallback);
-                signal?.Dispose();
+                wheelEventSignal?.Disconnect(wheelEventCallback);
+                wheelEventSignal?.Dispose();
+                wheelEventSignal = null;
+                wheelEventCallback = null;
             }
 
             if (WindowWheelEventHandler != null)
@@ -1227,73 +1235,105 @@ namespace Tizen.NUI.BaseComponents
 
             if (hoverEventCallback != null)
             {
-                HoverSignal signal = this.HoveredSignal();
-                signal?.Disconnect(hoverEventCallback);
-                signal?.Dispose();
+                hoveredSignal?.Disconnect(hoverEventCallback);
+                hoveredSignal?.Dispose();
+                hoveredSignal = null;
+                hoverEventCallback = null;
             }
 
             if (interceptTouchDataCallback != null)
             {
-                TouchDataSignal signal = this.InterceptTouchSignal();
-                signal?.Disconnect(interceptTouchDataCallback);
-                signal?.Dispose();
+                interceptTouchSignal?.Disconnect(interceptTouchDataCallback);
+                interceptTouchSignal?.Dispose();
+                interceptTouchSignal = null;
+                interceptTouchDataCallback = null;
             }
 
             if (touchDataCallback != null)
             {
-                TouchDataSignal signal = this.TouchSignal();
-                signal?.Disconnect(touchDataCallback);
-                signal?.Dispose();
+                touchSignal?.Disconnect(touchDataCallback);
+                touchSignal?.Dispose();
+                touchSignal = null;
+                touchDataCallback = null;
             }
 
             if (ResourcesLoadedCallback != null)
             {
-                ViewSignal signal = this.ResourcesLoadedSignal();
-                signal?.Disconnect(ResourcesLoadedCallback);
-                signal?.Dispose();
+                resourcesLoadedSignal?.Disconnect(ResourcesLoadedCallback);
+                resourcesLoadedSignal?.Dispose();
+                resourcesLoadedSignal = null;
                 ResourcesLoadedCallback = null;
             }
 
             if (keyCallback != null)
             {
-                ControlKeySignal signal = this.KeyEventSignal();
-                signal?.Disconnect(keyCallback);
-                signal?.Dispose();
+                keyEventSignal?.Disconnect(keyCallback);
+                keyEventSignal?.Dispose();
+                keyEventSignal = null;
+                keyCallback = null;
             }
 
             if (keyInputFocusLostCallback != null)
             {
-                KeyInputFocusSignal signal = this.KeyInputFocusLostSignal();
-                signal?.Disconnect(keyInputFocusLostCallback);
-                signal?.Dispose();
+                keyInputFocusLostSignal?.Disconnect(keyInputFocusLostCallback);
+                keyInputFocusLostSignal?.Dispose();
+                keyInputFocusLostSignal = null;
+                keyInputFocusLostCallback = null;
             }
 
             if (keyInputFocusGainedCallback != null)
             {
-                KeyInputFocusSignal signal = this.KeyInputFocusGainedSignal();
-                signal?.Disconnect(keyInputFocusGainedCallback);
-                signal?.Dispose();
+                keyInputFocusGainedSignal?.Disconnect(keyInputFocusGainedCallback);
+                keyInputFocusGainedSignal?.Dispose();
+                keyInputFocusGainedSignal = null;
+                keyInputFocusGainedCallback = null;
             }
 
             if (backgroundResourceLoadedCallback != null)
             {
-                ViewSignal signal = this.ResourcesLoadedSignal();
-                signal?.Disconnect(backgroundResourceLoadedCallback);
-                signal?.Dispose();
+                backgroundResourcesLoadedSignal?.Disconnect(backgroundResourceLoadedCallback);
+                backgroundResourcesLoadedSignal?.Dispose();
+                backgroundResourcesLoadedSignal = null;
                 backgroundResourceLoadedCallback = null;
             }
 
             if (onWindowSendEventCallback != null)
             {
-                ViewSignal signal = this.OnWindowSignal();
-                signal?.Disconnect(onWindowSendEventCallback);
-                signal?.Dispose();
+                onWindowSendSignal?.Disconnect(onWindowSendEventCallback);
+                onWindowSendSignal?.Dispose();
+                onWindowSendSignal = null;
                 onWindowSendEventCallback = null;
+            }
+
+            if (visibilityChangedEventCallback != null)
+            {
+                visibilityChangedSignal?.Disconnect(visibilityChangedEventCallback);
+                visibilityChangedSignal?.Dispose();
+                visibilityChangedSignal = null;
+                visibilityChangedEventCallback = null;
+            }
+
+            if (layoutDirectionChangedEventCallback != null)
+            {
+                layoutDirectionChangedSignal?.Disconnect(layoutDirectionChangedEventCallback);
+                layoutDirectionChangedSignal?.Dispose();
+                layoutDirectionChangedSignal = null;
+                layoutDirectionChangedEventCallback = null;
             }
 
             // BaseHandle CPtr is used in Registry and there is danger of deletion if we keep using it here.
             // Restore current CPtr.
             SwigCPtr = currentCPtr;
+        }
+
+        /// <summary>
+        /// Apply initial style to the view.
+        /// </summary>
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        protected void InitializeStyle(ViewStyle style = null)
+        {
+            if (style != null) ApplyStyle(style); // Use given style
+            else UpdateStyle(); // Use style in the current theme
         }
 
         private View ConvertIdToView(uint id)
@@ -1373,10 +1413,18 @@ namespace Tizen.NUI.BaseComponents
             return false;
         }
 
-        private void InitializeStyle(ViewStyle style)
+        private void UpdateStyle()
         {
-            if (style != null) ApplyStyle(style.Clone());   // Use given style
-            else if (ThemeManager.ThemeApplied) UpdateStyle(); // Use style in the current theme
+            ViewStyle newStyle;
+            if (string.IsNullOrEmpty(styleName)) newStyle = ThemeManager.GetStyleWithoutClone(GetType());
+            else newStyle = ThemeManager.GetStyleWithoutClone(styleName);
+
+            if (newStyle != null)
+            {
+                blockSetDirty = true;
+                ApplyStyle(newStyle);
+                blockSetDirty = false;
+            }
         }
 
         private ViewSelectorData EnsureSelectorData() => selectorData ?? (selectorData = new ViewSelectorData());
