@@ -23,7 +23,7 @@ using static Interop.CameraDeviceManager;
 namespace Tizen.Multimedia
 {
     /// <summary>
-    /// Provides data for the <see cref="CameraDeviceManager.CameraDeviceListChanged"/> event.
+    /// Provides data for the <see cref="CameraDeviceManager.DeviceListChanged"/> event.
     /// </summary>
     /// <since_tizen> 9 </since_tizen>
     [EditorBrowsable(EditorBrowsableState.Never)]
@@ -31,7 +31,7 @@ namespace Tizen.Multimedia
     {
         internal CameraDeviceListChangedEventArgs(ref CameraDeviceListStruct deviceList)
         {
-            CameraDeviceInfo = CameraDeviceManager.GetDeviceInfo(deviceList);
+            CameraDeviceInfo = CameraDeviceManager.GetDeviceInformation(deviceList);
         }
 
         /// <summary>
@@ -39,6 +39,6 @@ namespace Tizen.Multimedia
         /// </summary>
         /// <since_tizen> 9 </since_tizen>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public ReadOnlyCollection<CameraDeviceInfo> CameraDeviceInfo { get; }
+        public ReadOnlyCollection<CameraDeviceInformation> CameraDeviceInfo { get; }
     }
 }
