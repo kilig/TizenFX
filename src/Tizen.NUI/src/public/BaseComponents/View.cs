@@ -51,6 +51,9 @@ namespace Tizen.NUI.BaseComponents
         // List of constraints
         private Constraint widthConstraint = null;
         private Constraint heightConstraint = null;
+
+        private Size2D internalSize2D = null;
+
         static View()
         {
             RegisterPropertyGroup(PositionProperty, positionPropertyGroup);
@@ -241,6 +244,19 @@ namespace Tizen.NUI.BaseComponents
         /// This will be public opened later after ACR done. Before ACR, need to be hidden as inhouse API.
         [EditorBrowsable(EditorBrowsableState.Never)]
         public bool ExcludeLayouting
+        {
+            get
+            {
+                return (bool)GetValue(ExcludeLayoutingProperty);
+            }
+            set
+            {
+                SetValue(ExcludeLayoutingProperty, value);
+                NotifyPropertyChanged();
+            }
+        }
+
+        private bool InternalExcludeLayouting
         {
             get
             {
@@ -644,6 +660,18 @@ namespace Tizen.NUI.BaseComponents
         {
             get
             {
+                return GetValue(TooltipTextProperty) as string;
+            }
+            set
+            {
+                SetValue(TooltipTextProperty, value);
+            }
+        }
+
+        private string InternalTooltipText
+        {
+            get
+            {
                 using (var propertyValue = GetProperty(Property.TOOLTIP))
                 {
                     if (propertyValue != null && propertyValue.Get(out string retrivedValue))
@@ -989,17 +1017,15 @@ namespace Tizen.NUI.BaseComponents
         {
             get
             {
-                Size2D temp = (Size2D)GetValue(Size2DProperty);
-                int width = temp.Width;
-                int height = temp.Height;
+                var temp = (Size2D)GetValue(Size2DProperty);
 
                 if (this.Layout == null)
                 {
-                    if (width < 0) { width = 0; }
-                    if (height < 0) { height = 0; }
+                    if (temp.Width < 0) { temp.Width = 0; }
+                    if (temp.Height < 0) { temp.Height = 0; }
                 }
 
-                return new Size2D(OnSize2DChanged, width, height);
+                return temp;
             }
             set
             {
@@ -1123,6 +1149,18 @@ namespace Tizen.NUI.BaseComponents
         {
             get
             {
+                return (bool)GetValue(PositionUsesAnchorPointProperty);
+            }
+            set
+            {
+                SetValue(PositionUsesAnchorPointProperty, value);
+            }
+        }
+
+        private bool InternalPositionUsesAnchorPoint
+        {
+            get
+            {
                 bool temp = false;
                 var pValue = GetProperty(View.Property.PositionUsesAnchorPoint);
                 pValue.Get(out temp);
@@ -1182,8 +1220,7 @@ namespace Tizen.NUI.BaseComponents
             {
                 SetValue(SiblingOrderProperty, value);
 
-                LayoutGroup layout = Layout as LayoutGroup;
-                layout?.ChangeLayoutSiblingOrder(value);
+                Layout?.ChangeLayoutSiblingOrder(value);
 
                 NotifyPropertyChanged();
             }
@@ -1819,6 +1856,9 @@ namespace Tizen.NUI.BaseComponents
             }
             set
             {
+                // Store ResizePolicy to restore it when Layout is unset.
+                widthResizePolicy = value;
+
                 SetValue(WidthResizePolicyProperty, value);
                 NotifyPropertyChanged();
             }
@@ -1836,6 +1876,9 @@ namespace Tizen.NUI.BaseComponents
             }
             set
             {
+                // Store ResizePolicy to restore it when Layout is unset.
+                heightResizePolicy = value;
+
                 SetValue(HeightResizePolicyProperty, value);
                 NotifyPropertyChanged();
             }
@@ -2064,6 +2107,18 @@ namespace Tizen.NUI.BaseComponents
         {
             get
             {
+                return GetValue(AnchorPointProperty) as Position;
+            }
+            set
+            {
+                SetValue(AnchorPointProperty, value);
+            }
+        }
+
+        private Position InternalAnchorPoint
+        {
+            get
+            {
                 Position temp = new Position(0.0f, 0.0f, 0.0f);
                 var pValue = GetProperty(View.Property.AnchorPoint);
                 pValue.Get(temp);
@@ -2252,6 +2307,19 @@ namespace Tizen.NUI.BaseComponents
         {
             get
             {
+                return (int)GetValue(WidthSpecificationProperty);
+            }
+            set
+            {
+                SetValue(WidthSpecificationProperty, value);
+                NotifyPropertyChanged();
+            }
+        }
+
+        private int InternalWidthSpecification
+        {
+            get
+            {
                 return widthPolicy;
             }
             set
@@ -2293,6 +2361,19 @@ namespace Tizen.NUI.BaseComponents
         /// <since_tizen> 6 </since_tizen>
         [Binding.TypeConverter(typeof(IntDpTypeConverter))]
         public int HeightSpecification
+        {
+            get
+            {
+                return (int)GetValue(HeightSpecificationProperty);
+            }
+            set
+            {
+                SetValue(HeightSpecificationProperty, value);
+                NotifyPropertyChanged();
+            }
+        }
+
+        private int InternalHeightSpecification
         {
             get
             {
@@ -2344,6 +2425,19 @@ namespace Tizen.NUI.BaseComponents
         {
             get
             {
+                return GetValue(LayoutTransitionProperty) as LayoutTransition;
+            }
+            set
+            {
+                SetValue(LayoutTransitionProperty, value);
+                NotifyPropertyChanged();
+            }
+        }
+
+        private LayoutTransition InternalLayoutTransition
+        {
+            get
+            {
                 return layoutTransition;
             }
             set
@@ -2375,6 +2469,18 @@ namespace Tizen.NUI.BaseComponents
         [Obsolete("Deprecated in API5; Will be removed in API8. Please use Padding instead.")]
         [EditorBrowsable(EditorBrowsableState.Never)]
         public Extents PaddingEX
+        {
+            get
+            {
+                return GetValue(PaddingEXProperty) as Extents;
+            }
+            set
+            {
+                SetValue(PaddingEXProperty, value);
+            }
+        }
+
+        private Extents InternalPaddingEX
         {
             get
             {
@@ -2442,6 +2548,25 @@ namespace Tizen.NUI.BaseComponents
         /// </remarks>
         /// <since_tizen> 6 </since_tizen>
         public LayoutItem Layout
+        {
+            get
+            {
+                return GetValue(LayoutProperty) as LayoutItem;
+            }
+            set
+            {
+                // ResizePolicy is restored when Layout is unset and it is considered when View size is calculated.
+                // SetValue(LayoutProperty, value) sets InternalLayout only if layout is not null.
+                if (value == null)
+                {
+                    RestoreResizePolicy();
+                }
+
+                SetValue(LayoutProperty, value);
+            }
+        }
+
+        private LayoutItem InternalLayout
         {
             get
             {
@@ -2562,6 +2687,19 @@ namespace Tizen.NUI.BaseComponents
         {
             get
             {
+                return (bool)GetValue(BackgroundImageSynchronosLoadingProperty);
+            }
+            set
+            {
+                SetValue(BackgroundImageSynchronosLoadingProperty, value);
+                NotifyPropertyChanged();
+            }
+        }
+
+        private bool InternalBackgroundImageSynchronosLoading
+        {
+            get
+            {
                 return BackgroundImageSynchronousLoading;
             }
             set
@@ -2578,6 +2716,19 @@ namespace Tizen.NUI.BaseComponents
         /// This will be public opened in tizen_7.0 after ACR done. Before ACR, need to be hidden as inhouse API.
         [EditorBrowsable(EditorBrowsableState.Never)]
         public bool BackgroundImageSynchronousLoading
+        {
+            get
+            {
+                return (bool)GetValue(BackgroundImageSynchronousLoadingProperty);
+            }
+            set
+            {
+                SetValue(BackgroundImageSynchronousLoadingProperty, value);
+                NotifyPropertyChanged();
+            }
+        }
+
+        private bool InternalBackgroundImageSynchronousLoading
         {
             get
             {
@@ -2627,10 +2778,23 @@ namespace Tizen.NUI.BaseComponents
         [EditorBrowsable(EditorBrowsableState.Never)]
         public bool EnableControlStatePropagation
         {
+            get
+            {
+                return (bool)GetValue(EnableControlStatePropagationProperty);
+            }
+            set
+            {
+                SetValue(EnableControlStatePropagationProperty, value);
+                NotifyPropertyChanged();
+            }
+        }
+
+        private bool InternalEnableControlStatePropagation
+        {
             get => themeData?.ControlStatePropagation ?? false;
             set
             {
-                if (EnableControlStatePropagation == value) return;
+                if (InternalEnableControlStatePropagation == value) return;
 
                 if (themeData == null) themeData = new ThemeData();
 
@@ -2669,6 +2833,18 @@ namespace Tizen.NUI.BaseComponents
         {
             get
             {
+                return (bool)GetValue(GrabTouchAfterLeaveProperty);
+            }
+            set
+            {
+                SetValue(GrabTouchAfterLeaveProperty, value);
+            }
+        }
+
+        private bool InternalGrabTouchAfterLeave
+        {
+            get
+            {
                 bool temp = false;
                 var pValue = GetProperty(View.Property.CaptureAllTouchAfterStart);
                 pValue.Get(out temp);
@@ -2691,6 +2867,18 @@ namespace Tizen.NUI.BaseComponents
         /// This will be public opened in next tizen after ACR done. Before ACR, need to be hidden as inhouse API.
         [EditorBrowsable(EditorBrowsableState.Never)]
         public BlendEquationType BlendEquation
+        {
+            get
+            {
+                return (BlendEquationType)GetValue(BlendEquationProperty);
+            }
+            set
+            {
+                SetValue(BlendEquationProperty, value);
+            }
+        }
+
+        private BlendEquationType InternalBlendEquation
         {
             get
             {
@@ -2821,6 +3009,19 @@ namespace Tizen.NUI.BaseComponents
         /// <since_tizen> 9 </since_tizen>
         public TransitionOptions TransitionOptions
         {
+            get
+            {
+                return GetValue(TransitionOptionsProperty) as TransitionOptions;
+            }
+            set
+            {
+                SetValue(TransitionOptionsProperty, value);
+                NotifyPropertyChanged();
+            }
+        }
+
+        private TransitionOptions InternalTransitionOptions
+        {
             set
             {
                 transitionOptions = value;
@@ -2830,5 +3031,27 @@ namespace Tizen.NUI.BaseComponents
                 return transitionOptions;
             }
         }
+
+        /// <summary>
+        /// Gets or sets the status of whether the view should emit key event signals.
+        /// If a View's DispatchKeyEvents is set to false, then it's children will not emit a key event signal either.
+        /// </summary>
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public bool DispatchKeyEvents
+        {
+            get
+            {
+                return (bool)GetValue(DispatchKeyEventsProperty);
+            }
+            set
+            {
+                SetValue(DispatchKeyEventsProperty, value);
+                NotifyPropertyChanged();
+            }
+        }
+
+
+
+
     }
 }
