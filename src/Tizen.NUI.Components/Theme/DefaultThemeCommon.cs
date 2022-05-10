@@ -62,6 +62,7 @@ namespace Tizen.NUI.Components
             // CheckBox base style
             theme.AddStyleWithoutClone("Tizen.NUI.Components.CheckBox", new ButtonStyle()
             {
+                Padding = new Extents(8, 8, 8, 8),
                 ItemSpacing = new Size2D(16, 16),
                 ItemHorizontalAlignment = HorizontalAlignment.Center,
                 ItemVerticalAlignment = VerticalAlignment.Center,
@@ -82,8 +83,8 @@ namespace Tizen.NUI.Components
                 },
                 Text = new TextLabelStyle()
                 {
-                    TextColor = new Color("#001447"),
-                    PixelSize = 32,
+                    TextColor = new Color("#090E21"),
+                    PixelSize = 24,
                 }
             });
 
@@ -156,12 +157,13 @@ namespace Tizen.NUI.Components
             // RadioButton base style
             theme.AddStyleWithoutClone("Tizen.NUI.Components.RadioButton", new ButtonStyle()
             {
-                ItemSpacing = new Size2D(32, 32),
-                ItemHorizontalAlignment = HorizontalAlignment.Begin,
+                Padding = new Extents(8, 8, 8, 8),
+                ItemSpacing = new Size2D(16, 16),
+                ItemHorizontalAlignment = HorizontalAlignment.Center,
                 ItemVerticalAlignment = VerticalAlignment.Center,
                 Icon = new ImageViewStyle()
                 {
-                    Size = new Size(36, 36),
+                    Size = new Size(32, 32),
                     ResourceUrl = new Selector<string>()
                     {
                         Normal = FrameworkInformation.ResourcePath + "IoT_radiobutton_off.png",
@@ -176,8 +178,8 @@ namespace Tizen.NUI.Components
                 },
                 Text = new TextLabelStyle()
                 {
-                    TextColor = new Color("#001447"),
-                    PixelSize = 32,
+                    TextColor = new Color("#090E21"),
+                    PixelSize = 24,
                 }
             });
 
@@ -229,7 +231,7 @@ namespace Tizen.NUI.Components
             // Switch base style
             theme.AddStyleWithoutClone("Tizen.NUI.Components.Switch", new SwitchStyle()
             {
-                ItemSpacing = new Size2D(32, 32),
+                ItemSpacing = new Size2D(16, 16),
                 ItemHorizontalAlignment = HorizontalAlignment.Begin,
                 ItemVerticalAlignment = VerticalAlignment.Center,
                 Track = new ImageViewStyle()
@@ -261,8 +263,8 @@ namespace Tizen.NUI.Components
                 },
                 Text = new TextLabelStyle()
                 {
-                    TextColor = new Color("#001447"),
-                    PixelSize = 32,
+                    TextColor = new Color("#090E21"),
+                    PixelSize = 24,
                 }
             });
 
@@ -335,7 +337,7 @@ namespace Tizen.NUI.Components
             theme.AddStyleWithoutClone("Tizen.NUI.Components.DefaultLinearItem", new DefaultLinearItemStyle()
             {
                 SizeHeight = 64,
-                Padding = new Extents(20, 20, 0, 0),
+                Padding = new Extents(16, 16, 0, 0),
                 Margin = new Extents(0, 0, 0, 0),
                 Label = new TextLabelStyle()
                 {
@@ -367,11 +369,11 @@ namespace Tizen.NUI.Components
                 },
                 Icon = new ViewStyle()
                 {
-                    Margin = new Extents(0, 24, 0, 0)
+                    Margin = new Extents(0, 16, 0, 0)
                 },
                 Extra = new ViewStyle()
                 {
-                    Margin = new Extents(24, 0, 0, 0)
+                    Margin = new Extents(16, 0, 0, 0)
                 },
             });
 
@@ -569,16 +571,15 @@ namespace Tizen.NUI.Components
             // TabButton base style
             theme.AddStyleWithoutClone("Tizen.NUI.Components.TabButton", new TabButtonStyle()
             {
-                Size = new Size(-1, 116),
-                SizeWithTextOnly = new Size(-1, 72),
+                Size = new Size(-1, 72),
+                SizeWithIcon = new Size(-1, 116),
                 SizeWithIconOnly = new Size(-1, 64),
-                MinimumSize = new Size(100, -1),
-                Padding = new Extents(24, 24, 18, 16),
-                PaddingWithTextOnly = new Extents(24, 24, 20, 20),
-                PaddingWithIconOnly = new Extents(24, 24, 16, 16),
-                ItemSpacing = new Size2D(0, 10),
+                MinimumSize = new Size(80, 64),
+                Padding = new Extents(24, 24, 16, 16),
+                ItemSpacing = new Size2D(10, 10),
                 CornerRadius = 0,
                 IconSizeWithIconOnly = new Size(32, 32),
+                TextSizeWithIcon = 16.0f,
                 BackgroundColor = new Selector<Color>()
                 {
                     Normal = new Color("#FAFAFA"),
@@ -589,7 +590,7 @@ namespace Tizen.NUI.Components
                 },
                 Text = new TextLabelStyle()
                 {
-                    PixelSize = 28,
+                    PixelSize = 24,
                     Size = new Size(-2, -2),
                     TextColor = new Selector<Color>()
                     {
@@ -622,7 +623,7 @@ namespace Tizen.NUI.Components
                 CornerRadius = 12.0f,
                 BoxShadow = new Shadow(8.0f, new Color(0.0f, 0.0f, 0.0f, 0.16f), new Vector2(0.0f, 2.0f)),
                 TextColor = new Color("#090E21"),
-                PixelSize = 32,
+                PixelSize = 24,
                 WidthResizePolicy = ResizePolicyType.UseNaturalSize,
                 HeightResizePolicy = ResizePolicyType.UseNaturalSize,
                 PositionUsesPivotPoint = true,
