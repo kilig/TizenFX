@@ -103,6 +103,7 @@ namespace Tizen.NUI.Components
             LayoutDirectionChanged += OnLayoutDirectionChanged;
 
             this.TouchEvent += OnTouchEventForTrack;
+            this.GrabTouchAfterLeave = true;
 
             panGestureDetector = new PanGestureDetector();
             panGestureDetector.Attach(this);
@@ -221,6 +222,40 @@ namespace Tizen.NUI.Components
             return highIndicatorText;
         }
 
+        private ImageView CreateLowIndicatorImage()
+        {
+            if (lowIndicatorImage == null)
+            {
+                lowIndicatorImage = new ImageView()
+                {
+                    WidthResizePolicy = ResizePolicyType.Fixed,
+                    HeightResizePolicy = ResizePolicyType.Fixed,
+		    AccessibilityHidden = true,
+                };
+                this.Add(lowIndicatorImage);
+            }
+
+            return lowIndicatorImage;
+        }
+
+        private ImageView CreateHighIndicatorImage()
+        {
+            if (highIndicatorImage == null)
+            {
+                highIndicatorImage = new ImageView()
+                {
+                    WidthResizePolicy = ResizePolicyType.Fixed,
+                    HeightResizePolicy = ResizePolicyType.Fixed,
+					AccessibilityHidden = true,
+                };
+                this.Add(highIndicatorImage);
+            }
+
+            return highIndicatorImage;
+        }
+
+
+
         private ImageView CreateBackgroundTrack()
         {
             if (null == bgTrackImage)
@@ -232,6 +267,7 @@ namespace Tizen.NUI.Components
                     ParentOrigin = Tizen.NUI.ParentOrigin.Center,
                     PivotPoint = Tizen.NUI.PivotPoint.Center,
                     PositionUsesPivotPoint = true,
+                    GrabTouchAfterLeave = true,
                     AccessibilityHidden = true,
                 };
                 this.Add(bgTrackImage);
@@ -266,6 +302,7 @@ namespace Tizen.NUI.Components
                     PivotPoint = NUI.PivotPoint.Center,
                     PositionUsesPivotPoint = true,
                     EnableControlState = true,
+                    GrabTouchAfterLeave = true,
                     AccessibilityHidden = true,
                 };
                 if (bgTrackImage != null)
@@ -279,7 +316,7 @@ namespace Tizen.NUI.Components
             return thumbImage;
         }
 
-        private ImageView CreateValueIndicator()
+        private ImageView CreateValueIndicatorImage()
         {
             if (valueIndicatorImage == null)
             {
@@ -360,6 +397,7 @@ namespace Tizen.NUI.Components
                 {
                     CalculateCurrentValueByGesture(-e.PanGesture.Displacement.Y);
                 }
+                UpdateState(isFocused, true);
                 UpdateValue();
             }
 
