@@ -583,7 +583,10 @@ namespace Tizen.NUI
             FocusManager ret = new FocusManager(Interop.FocusManager.Get(), true);
             if (NDalicPINVOKE.SWIGPendingException.Pending) throw NDalicPINVOKE.SWIGPendingException.Retrieve();
 
+#if !PROFILE_TV
+            //tv profile never use default focus indicator, so this is not needed!
             ret.FocusIndicator = ret.GetDefaultFocusIndicator();
+#endif
             return ret;
         }
 

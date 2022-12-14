@@ -732,6 +732,7 @@ namespace Tizen.NUI.BaseComponents
                     view.internalSize2D = new Size2D(view.OnSize2DChanged, 0, 0);
                 }
                 Object.InternalRetrievingPropertyVector2ActualVector3(view.SwigCPtr, View.Property.SIZE, view.internalSize2D.SwigCPtr);
+
                 return view.internalSize2D;
             }
         );
@@ -1572,6 +1573,7 @@ namespace Tizen.NUI.BaseComponents
                     view.internalSize = new Size(view.OnSizeChanged, 0, 0, 0);
                 }
                 Object.InternalRetrievingPropertyVector3(view.SwigCPtr, View.Property.SIZE, view.internalSize.SwigCPtr);
+
                 return view.internalSize;
             }
         );

@@ -55,8 +55,8 @@ namespace Tizen.NUI
         {
 #if ExternalThemeEnabled
             ExternalThemeManager.Initialize();
-#endif
             AddPackageTheme(DefaultThemeCreator.Instance);
+#endif
         }
 
         /// <summary>
@@ -352,6 +352,12 @@ namespace Tizen.NUI
 
         internal static void AddPackageTheme(IThemeCreator themeCreator)
         {
+#if PROFILE_TV
+            // for tv profile, set empty theme and just return here!
+            userTheme = null;
+            baseTheme = themeCreator.Create();
+            return;
+#endif
             if (packages.Contains(themeCreator))
             {
                 return;
