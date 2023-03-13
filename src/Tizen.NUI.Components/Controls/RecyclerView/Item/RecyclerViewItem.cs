@@ -50,6 +50,35 @@ namespace Tizen.NUI.Components
                     {
                         instance.UpdateState();
                     }
+                    if (instance.ParentItemsView is CollectionView collectionView)
+                    {
+                        var context = instance.BindingContext;
+                        if (collectionView.SelectionMode is ItemSelectionMode.Single ||
+                            collectionView.SelectionMode is ItemSelectionMode.SingleAlways)
+                        {
+                            if (newSelected && collectionView.SelectedItem != context)
+                            {
+                                collectionView.SelectedItem = context;
+                            }
+                            else if (!newSelected && collectionView.SelectedItem == context)
+                            {
+                                collectionView.SelectedItem = null;
+                            }
+                        }
+                        else if (collectionView.SelectionMode is ItemSelectionMode.Multiple)
+                        {
+                            var selectedList = collectionView.SelectedItems;
+                            bool contains = selectedList.Contains(context);
+                            if (newSelected && !contains)
+                            {
+                                selectedList.Add(context);
+                            }
+                            else if (!newSelected && contains)
+                            {
+                                selectedList.Remove(context);
+                            }
+                        }
+                    }
                 }
             }
         },
@@ -123,7 +152,11 @@ namespace Tizen.NUI.Components
         public bool IsSelectable
         {
             get => (bool)GetValue(IsSelectableProperty);
-            set => SetValue(IsSelectableProperty, value);
+            set
+            {
+                SetValue(IsSelectableProperty, value);
+                OnPropertyChanged(nameof(IsSelectable));
+            }
         }
 
         /// <summary>
@@ -133,7 +166,11 @@ namespace Tizen.NUI.Components
         public bool IsSelected
         {
             get => (bool)GetValue(IsSelectedProperty);
-            set => SetValue(IsSelectedProperty, value);
+            set
+            {
+                SetValue(IsSelectedProperty, value);
+                OnPropertyChanged(nameof(IsSelected));
+            }
         }
 
         /// <summary>
