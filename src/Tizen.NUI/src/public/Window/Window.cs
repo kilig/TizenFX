@@ -1213,6 +1213,10 @@ namespace Tizen.NUI
             if (touchPoint == null)
             {
                 using Touch touch = GetLastTouchEvent();
+                if (touch == null || touch.GetPointCount() < 1)
+                {
+                    return;
+                }
                 using Vector2 screenPosition = touch.GetScreenPosition(0);
                 touchPoint = new TouchPoint(touch.GetDeviceId(0), TouchPoint.StateType.Motion, screenPosition.X, screenPosition.Y);
             }
