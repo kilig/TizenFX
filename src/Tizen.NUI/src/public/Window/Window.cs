@@ -1881,6 +1881,43 @@ namespace Tizen.NUI
         }
 
         /// <summary>
+        /// Sets visibility on/off of cursor
+        /// </summary>
+        /// <param name="visible">The visibility of cursor.</param>
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public void CursorVisibleSet(bool visible)
+        {
+            Interop.Window.CursorVisibleSet(SwigCPtr, visible);
+            if (NDalicPINVOKE.SWIGPendingException.Pending) throw NDalicPINVOKE.SWIGPendingException.Retrieve();
+        }
+
+        /// <summary>
+        /// Requests grab key events according to the requested device subtype
+        /// </summary>
+        /// <param name="deviceSubclass">The deviceSubclass type.</param>
+        /// <returns>True if KeyboardGrab succeeds.</returns>
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public bool KeyboardGrab(DeviceSubClassType deviceSubclass)
+        {
+            bool ret = Interop.Window.KeyboardGrab(SwigCPtr, (uint)deviceSubclass);
+            if (NDalicPINVOKE.SWIGPendingException.Pending) throw NDalicPINVOKE.SWIGPendingException.Retrieve();
+            return ret;
+        }
+
+        /// <summary>
+        /// Requests ungrab key events
+        /// </summary>
+        /// <returns>True if KeyboardUnGrab succeeds.</returns>
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public bool KeyboardUnGrab()
+        {
+            bool ret = Interop.Window.KeyboardUnGrab(SwigCPtr);
+            if (NDalicPINVOKE.SWIGPendingException.Pending) throw NDalicPINVOKE.SWIGPendingException.Retrieve();
+            return ret;
+        }
+
+
+        /// <summary>
         /// Maximizes window's size.
         /// If this function is called with true, window will be resized with screen size.
         /// Otherwise window will be resized with previous size.
