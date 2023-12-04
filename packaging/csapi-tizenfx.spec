@@ -1,8 +1,8 @@
 # Auto-generated from csapi-tizenfx.spec.in by makespec.sh
 
 %define TIZEN_NET_API_VERSION 12
-%define TIZEN_NET_RPM_VERSION 12.0.0.18155+nui22300
-%define TIZEN_NET_NUGET_VERSION 12.0.0.18155
+%define TIZEN_NET_RPM_VERSION 12.0.0.18156+nui22300
+%define TIZEN_NET_NUGET_VERSION 12.0.0.18156
 
 %define DOTNET_ASSEMBLY_PATH /usr/share/dotnet.tizen/framework
 %define DOTNET_ASSEMBLY_DUMMY_PATH %{DOTNET_ASSEMBLY_PATH}/ref
