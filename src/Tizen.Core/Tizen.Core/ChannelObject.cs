@@ -17,6 +17,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 
 namespace Tizen.Core
 {
@@ -30,7 +31,7 @@ namespace Tizen.Core
         private bool _disposed = false;
         private static readonly ConcurrentDictionary<int, object> _dataMap = new ConcurrentDictionary<int, object>();
         private static readonly object _dataLock = new object();
-        private static int _dataId = 0;
+        private static int _dataId = 1;
 
         /// <summary>
         /// Constructor for creating a new channel object with specified ID and data.
@@ -38,6 +39,7 @@ namespace Tizen.Core
         /// <param name="id">The ID.</param>
         /// <param name="data">The data object.</param>
         /// <exception cref="OutOfMemoryException">Thrown when out of memory.</exception>
+        /// <exception cref="InvalidOperationException">Thrown when failed because of an invalid operation.</exception>
         /// <example>
         /// <code>
         /// 
@@ -55,12 +57,14 @@ namespace Tizen.Core
             Id = id;
             Data = data;
             IsUsed = false;
+            IsDestroyable = true;
         }
 
         internal ChannelObject(IntPtr handle)
         {
             _handle = handle;
             IsUsed = false;
+            IsDestroyable = true;
         }
 
         /// <summary>
@@ -107,8 +111,19 @@ namespace Tizen.Core
             set
             {
                 int id;
+                Interop.LibTizenCore.TizenCoreChannel.ObjectGetData(_handle, out IntPtr handle);
+                if (handle != IntPtr.Zero)
+                {
+                    id = (int)handle;
+                    _dataMap.TryRemove(id, out var _);
+                }
+
                 lock (_dataLock)
                 {
+                    if (_dataId + 1 < 0)
+                    {
+                        _dataId = 1;
+                    }
                     id = _dataId++;
                 }
                 _dataMap[id] = value;
@@ -127,6 +142,8 @@ namespace Tizen.Core
                 return Marshal.PtrToStringAnsi(taskName);
             }
         }
+
+        internal bool IsDestroyable { set; get; }
 
         internal bool IsUsed { set; get; }
 
@@ -152,7 +169,10 @@ namespace Tizen.Core
                             _dataMap.TryRemove(id, out var data);
                         }
 
-                        Interop.LibTizenCore.TizenCoreChannel.ObjectDestroy(_handle);
+                        if (IsDestroyable)
+                        {
+                            Interop.LibTizenCore.TizenCoreChannel.ObjectDestroy(_handle);
+                        }
                         _handle = IntPtr.Zero;
                     }
                 }
