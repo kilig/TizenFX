@@ -33,6 +33,7 @@ namespace Tizen.NUI.BaseComponents
         private static HashSet<BindableProperty> scalePropertyGroup = new HashSet<BindableProperty>();
         private static bool defaultGrabTouchAfterLeave;
         private static bool defaultAllowOnlyOwnTouch;
+        private static bool onceForViewAccessibilityModeCustom = false;
 
         internal BackgroundExtraData backgroundExtraData;
         private int widthPolicy = LayoutParamPolicies.WrapContent;
@@ -445,12 +446,12 @@ namespace Tizen.NUI.BaseComponents
                 RegisterPropertyGroup(ScaleYProperty, scalePropertyGroup);
                 RegisterPropertyGroup(ScaleZProperty, scalePropertyGroup);
             }
-            RegisterAccessibilityDelegate();
         }
 
         static internal new void Preload()
         {
             Container.Preload();
+            RegisterAccessibilityDelegate();
         }
 
         /// <summary>
@@ -510,6 +511,12 @@ namespace Tizen.NUI.BaseComponents
             {
                 case ViewAccessibilityMode.Custom:
                 {
+                    if (onceForViewAccessibilityModeCustom == false && NUIApplication.IsPreload == false)
+                    {
+                        onceForViewAccessibilityModeCustom = true;
+                        RegisterAccessibilityDelegate();
+                    }
+
                     switch (resizePolicyMode)
                     {
                         case ViewResizePolicyMode.Ignore:
@@ -526,6 +533,13 @@ namespace Tizen.NUI.BaseComponents
                 case ViewAccessibilityMode.Default:
                 default:
                 {
+#if !PROFILE_TV
+                    if (onceForViewAccessibilityModeCustom == false && NUIApplication.IsPreload == false)
+                    {
+                        onceForViewAccessibilityModeCustom = true;
+                        RegisterAccessibilityDelegate();
+                    }
+#endif
                     switch (resizePolicyMode)
                     {
                         case ViewResizePolicyMode.Ignore:
@@ -5546,14 +5560,22 @@ namespace Tizen.NUI.BaseComponents
             {
                 if (NUIApplication.IsUsingXaml)
                 {
+                    if (value == (ViewLayoutDirectionType)GetValue(LayoutDirectionProperty))
+                    {
+                        return;
+                    }
                     SetValue(LayoutDirectionProperty, value);
                 }
                 else
                 {
+                    if (value == GetInternalLayoutDirection())
+                    {
+                        return;
+                    }
                     SetInternalLayoutDirection(value);
                 }
                 NotifyPropertyChanged();
-                RequestLayout();
+                RequestLayoutForInheritLayoutDirection();
             }
         }
 
@@ -5565,6 +5587,28 @@ namespace Tizen.NUI.BaseComponents
         private ViewLayoutDirectionType GetInternalLayoutDirection()
         {
             return (ViewLayoutDirectionType)Object.InternalGetPropertyInt(SwigCPtr, Property.LayoutDirection);
+        }
+
+        private void RequestLayoutForInheritLayoutDirection()
+        {
+            bool existInheritChild = false;
+            foreach (var child in Children)
+            {
+                if (child.InheritLayoutDirection)
+                {
+                    child.RequestLayoutForInheritLayoutDirection();
+
+                    if (!existInheritChild)
+                    {
+                        existInheritChild = true;
+                    }
+                }
+            }
+
+            if (!existInheritChild)
+            {
+                RequestLayout();
+            }
         }
 
         /// <summary>
