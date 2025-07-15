@@ -47,9 +47,51 @@ namespace Tizen.NUI
     [EditorBrowsable(EditorBrowsableState.Never)]
     public class RenderEffect : BaseHandle
     {
+        private WeakReference<View> _ownerView;
+
+        private static int aliveCount;
+
+        internal void SetOwnerView(View view)
+        {
+            if (_ownerView != null)
+            {
+                if (!_ownerView.Equals(view) && _ownerView.TryGetTarget(out View previousTarget) && previousTarget != null)
+                {
+                    previousTarget.ClearRenderEffect(false);
+                }
+            }
+            _ownerView = view ? new WeakReference<View>(view) : null;
+        }
+
         internal RenderEffect(global::System.IntPtr cPtr) : base(cPtr)
         {
+            ++aliveCount;
         }
+
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        protected override void Dispose(DisposeTypes type)
+        {
+            if (Disposed)
+            {
+                return;
+            }
+
+            if ((_ownerView != null) && _ownerView.TryGetTarget(out View target) && target != null)
+            {
+                target.ClearRenderEffect();
+                _ownerView = null;
+            }
+
+            --aliveCount;
+
+            base.Dispose(type);
+        }
+
+        /// <summary>
+        /// Gets the number of currently alived RenderEffect object.
+        /// </summary>
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public static int AliveCount => aliveCount;
 
         /// <summary>
         /// Activates render effect
