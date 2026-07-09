@@ -14,15 +14,14 @@
  * limitations under the License.
  */
 
-internal static partial class Interop
-{
-    internal static partial class Libraries
+namespace Tizen.Applications {
+    internal static partial class Interop
     {
-        public const string TeamLib = "libteam-application.so.1";
-        public const string Glib = "libglib-2.0.so.0";
-        public const string Libc = "libc.so.6";
-        public const string BaseUtilsi18n = "libbase-utils-i18n.so.0";
-        public const string IniParser = "libiniparser.so.1";
-        public const string AppManager = "libcapi-appfw-app-manager.so.0";
+        internal static partial class Libraries
+        {
+            public const string TeamLib = "libteam-application.so.1";
+            public const string AppManager = "libcapi-appfw-app-manager.so.0";
+        }
     }
+
 }
