@@ -16,6 +16,7 @@
 
 using System;
 using System.ComponentModel;
+using System.Globalization;
 using System.Linq;
 
 namespace Tizen.Data.Tdbc.Driver.Sqlite
@@ -76,6 +77,27 @@ namespace Tizen.Data.Tdbc.Driver.Sqlite
 
         private void UpdateHookCallback(IntPtr data, int action, string db_name, string table_name, long rowid)
         {
+            try
+            {
+                NotifyRecordChanged(action, db_name, table_name, rowid);
+            }
+            catch (Exception)
+            {
+                // Notification failures must not escape the native SQLite callback.
+                // Do not expose SQL, identifiers or subscriber exception details.
+                try
+                {
+                    Console.Error.WriteLine("TDBC SQLite change notification failed.");
+                }
+                catch (Exception)
+                {
+                    // A failing diagnostic sink must not cross the native boundary either.
+                }
+            }
+        }
+
+        private void NotifyRecordChanged(int action, string db_name, string table_name, long rowid)
+        {
             OperationType operationType = OperationType.None;
             switch (((Interop.Sqlite.UpdateHookAction)action))
             {
@@ -90,7 +112,13 @@ namespace Tizen.Data.Tdbc.Driver.Sqlite
                     break;
             }
 
-            Sql sql = new Sql($"SELECT * from {table_name} WHERE rowid = {rowid}");
+            // Callback names are identifiers, not SQL fragments. Qualify the table
+            // to avoid resolving a same-named table in another attached database.
+            string database = db_name.Replace("\"", "\"\"");
+            string table = table_name.Replace("\"", "\"\"");
+            // Sql.Bind has no Int64 overload; preserve the native rowid exactly.
+            string row = rowid.ToString(CultureInfo.InvariantCulture);
+            Sql sql = new Sql($"SELECT * from \"{database}\".\"{table}\" WHERE rowid = {row}");
             using (IStatement stmt = CreateStatement())
             using (IResultSet resultSet = stmt.ExecuteQuery(sql))
             {
